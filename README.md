@@ -4,6 +4,23 @@
 
 [Evaluation code](evaluate.py) · [Tests](test_evaluate.py) · [Data](student_performance.csv) · [Original notebook](student_performance.ipynb)
 
+## [Follow the 130 lights](https://e2359.github.io/portfolio/lights/)
+
+At a cutoff of 10, the ridge model also scores **88.46%**. It catches six failures and raises six false alarms. Drag the cutoff in the [interactive chart](https://e2359.github.io/portfolio/lights/) or expand the comparison below. Coral lights represent students who failed and teal lights represent students who passed.
+
+[![At a cutoff of 10 the model catches six of the 15 failures and raises six false alarms.](https://raw.githubusercontent.com/E2359/portfolio/main/lights/below-10.svg)](https://e2359.github.io/portfolio/lights/?cutoff=10)
+
+<details>
+<summary><strong>Compare a cutoff of 12</strong></summary>
+
+[![At a cutoff of 12 the model catches 11 of the 15 failures and raises 41 false alarms.](https://raw.githubusercontent.com/E2359/portfolio/main/lights/below-12.svg)](https://e2359.github.io/portfolio/lights/?cutoff=12)
+
+Raising the cutoff catches five more failures and flags 35 more students who passed.
+
+</details>
+
+For this visualization I used the same 130 test cases as the majority rule. The [chart export](https://github.com/E2359/portfolio/blob/main/lights/build.py) fits a three-feature ridge model on the other 519 rows, selecting its penalty with four-fold cross-validation on those rows. A prediction rounded to one decimal place triggers a flag if it falls strictly below your cutoff. These comparisons are exploratory. A cutoff chosen here would need testing on fresh data.
+
 ## Can three features predict a final grade?
 
 This follow-up asks a separate question. How closely can we estimate grades from study time, travel time and past failures alone? The model has no access to earlier grades or absences.
@@ -19,7 +36,7 @@ Ridge reduced mean absolute error by **0.26 grade points** on the 0–20 scale. 
 
 This is a modest gain. An average miss of more than two points still matters near the passing grade of 10. Grade prediction error alone cannot tell us how many failing students a classifier would find.
 
-## Reproduce both checks
+## Reproduce the analyses
 
 From the repository root, use Python 3 and NumPy. The [script](evaluate.py) reads the bundled CSV and runs independently of the notebook.
 
@@ -28,6 +45,8 @@ python -m pip install numpy
 python evaluate.py
 python -m unittest -v test_evaluate
 ```
+
+The [chart instructions](https://github.com/E2359/portfolio#run-locally) cover the separate 130-case interactive comparison. The two checks in this repository use the following splits.
 
 - **Pass/fail baseline.** On the original 80/20 split (seed 42), the majority label in the training set is a pass, defined as a final grade of at least 10.
 - **Grade prediction.** The evaluation uses five shuffled outer folds (seed 2026). Within each training set, four inner folds select the ridge penalty from `0.1, 1, 10, 100, 1000` by minimizing summed squared error. Every fit estimates scaling and the intercept from its own training rows.
